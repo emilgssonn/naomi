@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Sega NAOMI Web Emulator</title>
+<title>Sega NAOMI Web Player</title>
 <script src="coi-serviceworker.min.js"></script>
 <style>
   body { background:#111; color:#fff; font-family:sans-serif; text-align:center; margin:0; padding:20px; }
@@ -11,32 +11,41 @@
   #game { width:100vw; height:100vh; display:none; }
 </style>
 </head>
-<id="game"></div>
+<body>
+<div class="box" id="ui">
+  <h2>Sega NAOMI Web Player</h2>
+  <div>1. Select <b>naomi.zip</b> BIOS: <input type="file" id="bios" accept=".zip"></div>
+  <div>2. Select <b>NAOMI Game ROM</b> (.zip): <input type="file" id="rom" accept=".zip,.chd"></div>
+  <button onclick="boot()">Launch Game</button>
+</div>
+<div id="game"></div>
 <script>
 function boot() {
   const b = document.getElementById("bios").files[0];
   const r = document.getElementById("rom").files[0];
   if (!b || !r) return alert("Select both naomi.zip and a game ROM first.");
+
   document.getElementById("ui").style.display = "none";
   document.body.style.padding = "0";
   document.getElementById("game").style.display = "block";
+
   window.EJS_player = "#game";
   window.EJS_core = "flycast";
-  window.EJS_biosUrl = URL.createObjectURL(B);
+  window.EJS_gameName = r.name;
+  window.EJS_biosUrl = URL.createObjectURL(b);
   window.EJS_gameUrl = URL.createObjectURL(r);
   window.EJS_pathtodata = "./data/";
-  window.EJS_threads = true;
+  window.EJS_threads = false;
+  window.EJS_paths = {
+    "flycast-wasm.data": "./data/cores/flycast_libretro.js",
+    "flycast_libretro.js": "./data/cores/flycast_libretro.js",
+    "flycast_libretro.wasm": "./data/cores/flycast_libretro.wasm"
+  };
+
   const s = document.createElement("script");
   s.src = "./data/loader.js";
   document.body.appendChild(s);
 }
 </script>
-<body>
-<div class="box" id="ui">
-  <h2>Sega NAOMI Web Player</h2>
-  <div>1. Select <b>naomi.zip</b> BIOS: <input type="file" id="bios" accept=".zip"></div>
-  <div>2. Select <b>NAOMI Game ROM</b>: <input type="file" id="rom" accept=".zip,.chd"></div>
-  <button onclick="boot()">Launch Game</button>
-</div>
 </body>
 </html>
